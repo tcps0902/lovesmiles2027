@@ -176,6 +176,18 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
 .ses .go{margin-top:6px;display:inline-block;font-size:14px;font-weight:700;color:var(--orange-d)}
 .msg{display:none;margin-top:14px;border-radius:14px;padding:14px 16px;font-size:15px}
 .msg.ok{display:block;background:#ECFDF5;color:#065F46}.msg.no{display:block;background:#FFF7ED;color:#9A3412}
+.done{display:none;text-align:center;padding:8px 4px}
+.form.sent>:not(.done){display:none}.form.sent .done{display:block;animation:doneIn .5s ease}
+@keyframes doneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#ECFDF5;display:grid;place-items:center}
+.done .tick svg{width:38px;height:38px;fill:none;stroke:#059669;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.done h3{font-size:24px;margin-bottom:6px}.done .hi{margin:0 0 18px;color:var(--ink2)}
+.done dl{text-align:left;background:#F8FAFC;border-radius:14px;padding:14px 18px;margin:0 0 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:15px}
+.done dt{color:#64748B;white-space:nowrap}.done dd{margin:0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.done .nx{text-align:left;font-size:14px;color:var(--ink2);margin:0 0 18px;padding-left:1.2em}.done .nx li{margin-bottom:4px}
+.done .again{background:none;border:2px solid var(--line);border-radius:999px;padding:10px 20px;font:700 15px "Noto Sans TC",sans-serif;color:var(--ink2);cursor:pointer}
+.done .again:hover{border-color:var(--blue);color:var(--blue)}
+@media(prefers-reduced-motion:reduce){.form.sent .done{animation:none}}
 @media(max-width:900px){.ev{grid-template-columns:minmax(0,1fr)}.evl{position:static}}
 </style>
 <section class="band" id="event">
@@ -214,6 +226,18 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
         <button class="btn btn-o" type="submit" id="rBtn">送出報名</button>
         <div class="msg" id="rMsg" role="status"></div>
         </div></div></div>
+        <div class="done" id="rDone" tabindex="-1" aria-live="polite">
+          <div class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+          <h3>報名成功！</h3>
+          <p class="hi"><span id="dName"></span> 您好，我們已收到您的報名資料。</p>
+          <dl><dt>場次</dt><dd id="dSes"></dd><dt>組織</dt><dd id="dOrg"></dd><dt>Email</dt><dd id="dMail"></dd></dl>
+          <ul class="nx">
+            <li>確認信將寄到上方 Email，若沒收到請檢查垃圾郵件匣。</li>
+            <li>說明會前一週會再寄出行前通知<span id="dOnline">（線上場會附上會議連結）</span>。</li>
+            <li>有任何問題請來信 LovesMiles@yulon-group.com。</li>
+          </ul>
+          <button type="button" class="again" id="rAgain">再幫其他人報名</button>
+        </div>
       </form>
     </div>
   </div>
@@ -716,6 +740,7 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
   radios.forEach((r, i) => r.addEventListener('change', () => reveal(i)));
   sesBtns.forEach((b, i) => b.addEventListener('click', () => { radios[i].checked = true; reveal(i);
     form.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => document.getElementById('rOrg').focus({preventScroll: true}), 500); }));
+  document.getElementById('rAgain').addEventListener('click', () => { form.classList.remove('sent'); form.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   const say2 = (cls, html) => { rMsg.className = 'msg ' + cls; rMsg.innerHTML = html; };
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -733,8 +758,12 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
     rBtn.disabled = true; rBtn.textContent = '送出中…';
     try {
       await fetch(SHEET_ENDPOINT, {method: 'POST', mode: 'no-cors', body: data});
+      const set = (id, t) => { document.getElementById(id).textContent = t; };
+      set('dName', val('name')); set('dSes', val('session')); set('dOrg', val('org')); set('dMail', val('email'));
+      document.getElementById('dOnline').style.display = val('session').startsWith('線上場') ? '' : 'none';
       form.reset(); srcO.style.display = 'none'; more.classList.remove('open'); form.classList.remove('chosen'); sesBtns.forEach(b => b.setAttribute('aria-pressed', false));
-      say2('ok', '報名完成！我們已收到你的資料，說明會前會寄出行前通知。');
+      rMsg.className = 'msg'; rMsg.innerHTML = ''; form.querySelectorAll('.bad').forEach(el => el.classList.remove('bad'));
+      form.classList.add('sent'); form.scrollIntoView({behavior: 'smooth', block: 'start'}); document.getElementById('rDone').focus({preventScroll: true});
     } catch (err) { say2('no', fallback); }
     rBtn.disabled = false; rBtn.textContent = '送出報名';
   });
