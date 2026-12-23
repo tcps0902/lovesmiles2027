@@ -674,6 +674,35 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
   </div>
   <div class="copy"><span>© 2026 愛的里程小組 All rights reserved.</span></div>
 </footer>
+<!-- ===== 右側懸浮：LINE／粉專 ===== -->
+<style>
+.fab{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 30px -10px rgba(30,41,59,.4);transition:opacity .25s,transform .25s,visibility .25s}
+.fab a{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:6px 0;border-radius:16px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;line-height:1.3}
+.fab i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;transition:transform .2s}
+.fab a:hover i{transform:scale(1.08)}
+.fab .ln i{background:none}.fab .ln img{display:block;width:40px;height:auto}.fab .fb i{background:#1877F2}
+.fab svg{width:24px;height:24px;fill:currentColor}
+@media(max-width:1100px){
+  .fab{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));right:12px;transform:none;padding:0;gap:10px;background:none;border:0;box-shadow:none}
+  .fab a{width:50px;padding:0}.fab i{width:50px;height:50px;box-shadow:0 8px 20px -6px rgba(30,41,59,.55);border:2px solid #fff}
+  .fab .ln img{width:45px}.fab .ln i{border:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 5px 7px rgba(30,41,59,.4))}
+  .fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .fab.off{opacity:0;visibility:hidden;transform:translateX(24px)}
+}
+</style>
+<nav class="fab" id="fab" aria-label="社群連結">
+  <a class="ln" href="https://r.botbonnie.com/SMUCj" target="_blank" rel="noopener"><i><img src="data:image/png;base64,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" width="119" height="113" alt=""></i><span>加 LINE</span></a>
+  <a class="fb" href="https://www.facebook.com/p/%E6%84%9B%E7%9A%84%E9%87%8C%E7%A8%8B-Loves-Mile-61570093977592/?locale=zh_TW" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z"/></svg></i><span>追粉專</span></a>
+</nav>
+<script>
+/* 手機：首屏按鈕、報名表與頁尾出現時先收起，避免擋到操作；電腦版固定顯示 */
+{
+  const fab = document.getElementById('fab'), hide = new Set();
+  const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hide.add(e.target) : hide.delete(e.target)); fab.classList.toggle('off', hide.size > 0); }, {rootMargin: '-55% 0px 0px 0px'});
+  ['stage', 'regForm', 'apply'].forEach(id => { const el = document.getElementById(id); if (el) o.observe(el); });
+}
+</script>
+
 
 
 <script>
