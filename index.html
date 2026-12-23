@@ -116,6 +116,20 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
 .chip{position:absolute;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);font-size:13px;line-height:1.4;border:1px solid var(--line)}
 .chip b{display:block;font:800 18px "Plus Jakarta Sans",sans-serif;color:var(--blue)}
 .chip.c1{left:-2%;top:12%}.chip.c2{right:-2%;bottom:14%}.chip.c2 b{color:var(--orange-d)}
+/* 首屏小車路線：繞行一圈，停靠四站並逐站點亮（16 秒一輪）。關閉動態時：小車停在起點、四站全亮 */
+.drive{animation:drive 16s infinite;transform-origin:200px 200px}
+.trail{fill:none;stroke:var(--blue);stroke-width:22;stroke-opacity:.5;stroke-dasharray:100 100;stroke-dashoffset:0;animation:trail 16s infinite}
+.stop rect{fill:#fff;stroke:var(--orange);stroke-width:1.5}
+.stop text{font:700 13px "Noto Sans TC","PingFang TC",sans-serif;fill:var(--orange-d);text-anchor:middle}
+.stop .on{animation:lit1 16s infinite}.stop.s2 .on{animation-name:lit2}.stop.s3 .on{animation-name:lit3}.stop.s4 .on{animation-name:lit4}
+.stop .on rect{fill:var(--orange-d);stroke:var(--orange-d)}.stop .on text{fill:#fff}
+@keyframes drive{0%,4%{transform:rotate(0);animation-timing-function:ease-in-out}25%,30%{transform:rotate(90deg);animation-timing-function:ease-in-out}50%,55%{transform:rotate(180deg);animation-timing-function:ease-in-out}75%,80%{transform:rotate(270deg);animation-timing-function:ease-in-out}100%{transform:rotate(360deg)}}
+@keyframes trail{0%,4%{stroke-dashoffset:100;opacity:1;animation-timing-function:ease-in-out}25%,30%{stroke-dashoffset:75;animation-timing-function:ease-in-out}50%,55%{stroke-dashoffset:50;animation-timing-function:ease-in-out}75%,80%{stroke-dashoffset:25;opacity:1;animation-timing-function:ease-in-out}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes lit1{0%{opacity:0}3%,92%{opacity:1}99%,100%{opacity:0}}
+@keyframes lit2{0%,23%{opacity:0}26%,92%{opacity:1}99%,100%{opacity:0}}
+@keyframes lit3{0%,48%{opacity:0}51%,92%{opacity:1}99%,100%{opacity:0}}
+@keyframes lit4{0%,73%{opacity:0}76%,92%{opacity:1}99%,100%{opacity:0}}
+.stats .num{font-variant-numeric:tabular-nums}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.visual{max-width:400px;order:-1}}
 </style>
 <section class="hero" id="top">
@@ -138,8 +152,22 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
     <div class="visual" aria-hidden="true">
       <svg class="road" viewBox="0 0 400 400">
         <circle cx="200" cy="200" r="186" fill="none" stroke="#436FFF" stroke-opacity=".18" stroke-width="22"/>
+        <circle class="trail" cx="200" cy="200" r="186" pathLength="100" transform="rotate(-90 200 200)"/>
         <circle class="spin" cx="200" cy="200" r="186" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 16"/>
         <g fill="#FF846B"><circle cx="200" cy="14" r="7"/><circle cx="386" cy="200" r="7"/><circle cx="200" cy="386" r="7"/><circle cx="14" cy="200" r="7"/></g>
+        <g class="stop s1"><rect x="177" y="30" width="46" height="26" rx="13"/><text x="200" y="47.7">長輩</text><g class="on"><rect x="177" y="30" width="46" height="26" rx="13"/><text x="200" y="47.7">長輩</text></g></g>
+        <g class="stop s2"><rect x="344" y="177" width="26" height="46" rx="13"/><text x="357" y="196">偏</text><text x="357" y="213">鄉</text><g class="on"><rect x="344" y="177" width="26" height="46" rx="13"/><text x="357" y="196">偏</text><text x="357" y="213">鄉</text></g></g>
+        <g class="stop s3"><rect x="177" y="344" width="46" height="26" rx="13"/><text x="200" y="361.7">物資</text><g class="on"><rect x="177" y="344" width="46" height="26" rx="13"/><text x="200" y="361.7">物資</text></g></g>
+        <g class="stop s4"><rect x="30" y="177" width="26" height="46" rx="13"/><text x="43" y="196">陪</text><text x="43" y="213">伴</text><g class="on"><rect x="30" y="177" width="26" height="46" rx="13"/><text x="43" y="196">陪</text><text x="43" y="213">伴</text></g></g>
+        <g class="drive"><g transform="translate(200 14)">
+          <rect x="-21" y="-9.5" width="44" height="22" rx="8" fill="#1E293B" opacity=".16"/>
+          <g fill="#1E293B"><rect x="-15" y="-13" width="9" height="4" rx="1.5"/><rect x="8" y="-13" width="9" height="4" rx="1.5"/><rect x="-15" y="9" width="9" height="4" rx="1.5"/><rect x="8" y="9" width="9" height="4" rx="1.5"/></g>
+          <rect x="-23" y="-11" width="46" height="22" rx="8" fill="#FF846B"/>
+          <path d="M5-8.5h4q4 8.5 0 17H5q2-8.5 0-17zM-14-7.5h3.500q-1.500 7.500 0 15H-14q-2.500-7.500 0-15z" fill="#fff"/>
+          <rect x="-9" y="-8" width="13" height="16" rx="3" fill="#F0694E"/>
+          <path d="M-2.500 4.500c-4.500-3-5-5-4-6.700 1-1.500 3-1.300 4 .4 1-1.700 3-1.900 4-.4 1 1.700.5 3.700-4 6.700z" fill="#fff"/>
+          <g fill="#FFF1E5"><rect x="19" y="-9" width="3.500" height="5" rx="1.500"/><rect x="19" y="4" width="3.500" height="5" rx="1.500"/></g>
+        </g></g>
       </svg>
       <div class="badge-big" data-badge="white" data-size="lg"></div>
       <div class="chip c1"><b>免費上架</b>顧問健檢後開放贊助</div>
@@ -738,6 +766,24 @@ svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;strok
   track.addEventListener('touchstart', stop, {passive:true}); track.addEventListener('touchend', restart, {passive:true});
   const vis = new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? restart() : stop()), {threshold:.3});
   vis.observe(gal); mark();
+
+  /* ---------- 數據列：滑到時數字跑動（原文字保留在 HTML，關閉動態時直接顯示） ---------- */
+  if (!reduce) {
+    const nums = [...document.querySelectorAll('.stats .num')];
+    const count = el => {
+      const end = el.textContent, box = el.parentElement, t0 = performance.now(), ms = 1600;
+      box.style.width = Math.ceil(box.getBoundingClientRect().width) + 'px';
+      const tick = now => {
+        const p = Math.min(1, Math.max(0, (now - t0) / ms)), k = 1 - Math.pow(1 - p, 3);
+        if (p === 1) { el.textContent = end; box.style.width = ''; return; }
+        el.textContent = end.replace(/[\d,]+/g, n => Math.round(+n.replace(/,/g, '') * k).toLocaleString('en-US'));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const numObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { numObs.unobserve(en.target); count(en.target); } }), {threshold:.6});
+    nums.forEach(n => numObs.observe(n));
+  }
 
   /* ---------- 說明會報名表 ---------- */
   /* 部署 Google Apps Script 後，把網頁應用程式網址貼在下面引號內 */
